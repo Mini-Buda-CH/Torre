@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e0f2d" />
+    <meta name="description" content="Torre de bloques multijugador: saca una ficha, acierta el reto y súbela a la cima." />
+    <title>Torre</title>
+    <link rel="icon" type="image/png" href="./assets/logo/logo-blanco.png" />
+    <link rel="apple-touch-icon" href="./assets/logo/icon-512.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/estilos/tokens.css" />
+    <link rel="stylesheet" href="./src/estilos/base.css" />
+    <link rel="stylesheet" href="./src/estilos/componentes.css" />
+    <link rel="stylesheet" href="./src/estilos/retos.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "peerjs": "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm",
+          "qrcode": "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm",
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="resultado" class="resultado"></div>
+    <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+    <noscript>
+      <main class="inicio">
+        <h1 class="titulo">Torre</h1>
+        <p class="cuerpo">Este juego necesita JavaScript para conectarse con la sala.</p>
+      </main>
+    </noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
