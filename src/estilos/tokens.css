@@ -1,0 +1,71 @@
+:root {
+  /* Colores */
+  --color-fondo: #0e0f2d;
+  --color-superficie: #171a45;
+  --color-superficie-alta: #23275c;
+  --color-borde: rgba(255, 255, 255, 0.14);
+  --color-texto: #ffffff;
+  --color-tenue: #babcd9;
+  --color-apagado: #99aab5;
+  --color-primario: #5865f2;
+  --color-primario-hover: #3442d9;
+  --color-exito: #57f287;
+  --color-error: #de2761;
+  --color-foco: #8891f2;
+  --color-sombra-texto: rgba(0, 0, 0, 0.45);
+  --color-casi-negro: #23272a;
+  --color-pista: rgba(0, 0, 0, 0.3);
+  --color-velo: rgba(14, 15, 45, 0.72);
+
+  /* Degradados de fondo y de tarjetas */
+  --degradado-pagina: linear-gradient(180deg, #1e2370 0%, #0e0f2d 55%);
+  --degradado-panel: linear-gradient(160deg, #262b80 0%, #151843 100%);
+  --degradado-morado: linear-gradient(135deg, #8b31a0 0%, #e040a0 100%);
+  --degradado-verde: linear-gradient(135deg, #0c6b3c 0%, #1f9d55 100%);
+  --degradado-rojo: linear-gradient(135deg, #7e1233 0%, #c0214f 100%);
+  --degradado-cielo: linear-gradient(135deg, #0a4f8f 0%, #00a0dc 100%);
+
+  /* Colores de ficha por jugador */
+  --jugador-verde: #57f287;
+  --jugador-cielo: #00b0f4;
+  --jugador-naranja: #fda220;
+  --jugador-rojo: #de2761;
+  --jugador-rosa: #eb459e;
+  --jugador-lila: #8891f2;
+  --jugador-amarillo: #fee75c;
+  --jugador-blanco: #ffffff;
+
+  /* Tipografía */
+  --fuente-titulo: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --fuente-cuerpo: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --texto-cuerpo: 16px;
+  --texto-grande: 20px;
+  --texto-titulo-chico: 36px;
+  --texto-titulo: 48px;
+  --texto-display: clamp(48px, 7vw, 96px);
+
+  /* Espacios */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  /* Radios */
+  --radio-boton: 12px;
+  --radio-tarjeta: 16px;
+  --radio-panel: 24px;
+  --radio-pastilla: 104px;
+
+  /* Movimiento */
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rapido: 150ms;
+  --giro-moneda: 1600ms;
+
+  /* Medidas */
+  --ancho-max: 1440px;
+  --toque: 48px;
+  --dado: 64px;
+}
