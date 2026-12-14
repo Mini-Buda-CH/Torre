@@ -1,0 +1,283 @@
+/* Tarjeta del reto: cada tipo tiene su color */
+
+.tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+  background: var(--color-superficie-alta);
+  border-radius: var(--radio-tarjeta);
+}
+
+.reto-multiplicacion {
+  background: var(--degradado-morado);
+}
+
+.reto-volado {
+  background: var(--degradado-cielo);
+}
+
+.reto-dados {
+  background: var(--degradado-verde);
+}
+
+.reto .etiqueta {
+  color: var(--color-texto);
+}
+
+.reto .subtitulo {
+  margin: 0;
+}
+
+.pregunta {
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  font-size: var(--texto-titulo);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiempo {
+  height: 8px;
+  background: var(--color-pista);
+  border-radius: var(--radio-pastilla);
+  overflow: hidden;
+}
+
+.tiempo span {
+  display: block;
+  height: 100%;
+  background: var(--color-texto);
+  transform-origin: left;
+  animation: consumir linear both;
+}
+
+@keyframes consumir {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Aviso grande de cada resultado */
+
+.resultado {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-5);
+  background: var(--color-velo);
+  z-index: 10;
+  cursor: pointer;
+}
+
+.resultado:empty {
+  display: none;
+}
+
+.resultado-caja {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  width: min(100%, 460px);
+  padding: var(--espacio-6);
+  text-align: center;
+  border-radius: var(--radio-panel);
+  background: var(--degradado-panel);
+  position: relative;
+  isolation: isolate;
+  animation: aparecer 260ms var(--curva) both;
+}
+
+/* El color y el texto esperan a que termine la moneda o los dados */
+
+.resultado-caja::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.resultado-caja::before,
+.resultado-caja .titulo-resultado,
+.resultado-caja .cuerpo,
+.resultado-caja .veredicto {
+  animation: aparecer 260ms var(--curva) var(--espera, 0ms) both;
+}
+
+.resultado-caja.acierto::before {
+  background: var(--degradado-verde);
+}
+
+.resultado-caja.error::before {
+  background: var(--degradado-rojo);
+}
+
+.resultado-caja .cuerpo {
+  color: var(--color-texto);
+}
+
+.veredicto {
+  font-weight: 500;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* Moneda: gira varias veces y cae en su lado */
+
+.moneda {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  transform-style: preserve-3d;
+  animation: lanzar var(--giro-moneda) var(--curva) both;
+}
+
+.lado {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  background: var(--jugador-amarillo);
+  color: var(--color-casi-negro);
+  border: 6px solid var(--jugador-naranja);
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.lado img {
+  width: 64%;
+}
+
+.cruz {
+  transform: rotateY(180deg);
+}
+
+@keyframes lanzar {
+  from {
+    transform: translateY(0) rotateY(0deg);
+  }
+
+  45% {
+    transform: translateY(-48px) rotateY(calc(1440deg + var(--giro) / 2));
+  }
+
+  to {
+    transform: translateY(0) rotateY(calc(2160deg + var(--giro)));
+  }
+}
+
+/* Dados: cubos que ruedan hasta su cara */
+
+.dados {
+  display: flex;
+  gap: var(--espacio-6);
+  padding: var(--espacio-3);
+  perspective: 600px;
+}
+
+.dado {
+  --medio: calc(var(--dado) / 2);
+  position: relative;
+  width: var(--dado);
+  height: var(--dado);
+  transform-style: preserve-3d;
+  animation: rodar 1300ms var(--curva) var(--retraso) both;
+}
+
+.cara-dado {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: var(--espacio-3);
+  background: var(--color-texto);
+  border: 1px solid var(--color-tenue);
+  border-radius: 12px;
+}
+
+.cara-dado i {
+  display: grid;
+  place-items: center;
+}
+
+.cara-dado .punto::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-casi-negro);
+}
+
+.frente {
+  transform: translateZ(var(--medio));
+}
+
+.atras {
+  transform: rotateY(180deg) translateZ(var(--medio));
+}
+
+.derecha {
+  transform: rotateY(90deg) translateZ(var(--medio));
+}
+
+.izquierda {
+  transform: rotateY(-90deg) translateZ(var(--medio));
+}
+
+.arriba {
+  transform: rotateX(90deg) translateZ(var(--medio));
+}
+
+.abajo {
+  transform: rotateX(-90deg) translateZ(var(--medio));
+}
+
+/* Giro final que deja cada valor al frente */
+.muestra-1 {
+  --final: rotateX(0deg) rotateY(0deg);
+}
+
+.muestra-2 {
+  --final: rotateX(-90deg) rotateY(0deg);
+}
+
+.muestra-3 {
+  --final: rotateX(0deg) rotateY(-90deg);
+}
+
+.muestra-4 {
+  --final: rotateX(0deg) rotateY(90deg);
+}
+
+.muestra-5 {
+  --final: rotateX(90deg) rotateY(0deg);
+}
+
+.muestra-6 {
+  --final: rotateX(0deg) rotateY(180deg);
+}
+
+.dado {
+  transform: var(--final);
+}
+
+@keyframes rodar {
+  from {
+    transform: translateY(-60px) rotateX(720deg) rotateY(540deg);
+  }
+}
