@@ -1,63 +1,46 @@
-// Retos para sacar una ficha. El azar se recibe para poder probarlo.
+// Reto para sacar una ficha: una multiplicación. El azar se recibe para poder probarlo.
 
-export const TIPOS = ['multiplicacion', 'volado', 'dados'];
+// Valores que acepta cada límite
+export const LIMITE_MINIMO = 1;
 
-export const LADOS = ['cara', 'cruz'];
+export const LIMITE_MAXIMO = 99;
 
-export const PARIDADES = ['par', 'impar'];
+// Límite inferior y superior de cada número al crear la sala
+export const LIMITES = {
+  a: [5, 9],
+  b: [11, 19],
+};
 
-function entre(azar, minimo, maximo) {
+function entre(azar, [minimo, maximo]) {
   return minimo + Math.floor(azar() * (maximo - minimo + 1));
 }
 
-export function sortearReto(azar = Math.random, tipos = TIPOS) {
-  const tipo = tipos[Math.floor(azar() * tipos.length)];
-
-  if (tipo !== 'multiplicacion') {
-    return { tipo };
+function rangoValido(rango) {
+  if (!Array.isArray(rango) || rango.length !== 2 || !rango.every(Number.isInteger)) {
+    return false;
   }
 
+  const [minimo, maximo] = rango;
+
+  return minimo >= LIMITE_MINIMO && maximo <= LIMITE_MAXIMO && minimo <= maximo;
+}
+
+export function limitesValidos(limites) {
+  return rangoValido(limites?.a) && rangoValido(limites?.b);
+}
+
+export function sortearReto(azar = Math.random, limites = LIMITES) {
   return {
-    tipo,
-    a: entre(azar, 5, 9),
-    b: entre(azar, 11, 19),
+    a: entre(azar, limites.a),
+    b: entre(azar, limites.b),
   };
 }
 
-export function respuestaValida(reto, respuesta) {
-  if (reto.tipo === 'volado') {
-    return LADOS.includes(respuesta);
-  }
-
-  if (reto.tipo === 'dados') {
-    return PARIDADES.includes(respuesta);
-  }
-
+export function respuestaValida(respuesta) {
   return /^\d{1,4}$/.test(String(respuesta));
 }
 
-// El volado y los dados se tiran aquí, después de la apuesta
-export function resolver(reto, respuesta, azar = Math.random) {
-  if (reto.tipo === 'volado') {
-    const lado = azar() < 0.5 ? 'cara' : 'cruz';
-
-    return {
-      acierto: respuesta === lado,
-      lado,
-    };
-  }
-
-  if (reto.tipo === 'dados') {
-    const dados = [entre(azar, 1, 6), entre(azar, 1, 6)];
-    const paridad = (dados[0] + dados[1]) % 2 === 0 ? 'par' : 'impar';
-
-    return {
-      acierto: respuesta === paridad,
-      dados,
-      paridad,
-    };
-  }
-
+export function resolver(reto, respuesta) {
   const correcta = reto.a * reto.b;
 
   return {

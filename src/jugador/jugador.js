@@ -15,7 +15,12 @@ function aviso(ctx, yo, enTurno) {
   if (estado.fase === 'fin') {
     const ganador = buscarJugador(estado, estado.ganador);
 
-    return estado.ganador === ctx.yo.id ? 'Ganaste' : `Gana ${esc(ganador?.nombre ?? 'nadie')}`;
+    // Sin ganador: jugó una sola persona
+    if (!ganador) {
+      return estado.derrumbe ? 'Tiraste la torre' : 'Partida terminada';
+    }
+
+    return ganador.id === ctx.yo.id ? 'Ganaste' : `Gana ${esc(ganador.nombre)}`;
   }
 
   if (yo?.fuera) {

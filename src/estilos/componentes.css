@@ -79,10 +79,6 @@
   gap: var(--espacio-3);
 }
 
-.dupla .secundario {
-  text-transform: capitalize;
-}
-
 /* Al pasar el puntero, solo donde hay puntero real */
 
 @media (hover: hover) {
@@ -331,6 +327,30 @@ select {
 .ajustes {
   display: grid;
   gap: var(--espacio-3);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--espacio-3);
+  padding: 0;
+}
+
+.limites {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.limites input {
+  padding-inline: var(--espacio-3);
+  color: var(--color-texto);
+  text-align: center;
 }
 
 /* Jugadores */

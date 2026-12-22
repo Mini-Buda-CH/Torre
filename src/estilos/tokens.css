@@ -23,7 +23,6 @@
   --degradado-morado: linear-gradient(135deg, #8b31a0 0%, #e040a0 100%);
   --degradado-verde: linear-gradient(135deg, #0c6b3c 0%, #1f9d55 100%);
   --degradado-rojo: linear-gradient(135deg, #7e1233 0%, #c0214f 100%);
-  --degradado-cielo: linear-gradient(135deg, #0a4f8f 0%, #00a0dc 100%);
 
   /* Colores de ficha por jugador */
   --jugador-verde: #57f287;
@@ -62,10 +61,8 @@
   /* Movimiento */
   --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
   --rapido: 150ms;
-  --giro-moneda: 1600ms;
 
   /* Medidas */
   --ancho-max: 1440px;
   --toque: 48px;
-  --dado: 64px;
 }

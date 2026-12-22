@@ -4,7 +4,7 @@
 
 | Rol | Dispositivo | Qué hace |
 |-----|-------------|----------|
-| Monitor | TV o laptop | Crea la sala, muestra QR y clave, la torre en 3D, el turno, el reto en curso y el resultado. Es el anfitrión: aplica todas las reglas y sortea el azar. |
+| Monitor | TV o laptop | Crea la sala, muestra QR y clave, la torre en 3D, el turno, el reto en curso y el resultado. Es el anfitrión: aplica todas las reglas y sortea los números. |
 | Jugador | Celular | Ve la misma torre, elige la ficha en su turno y responde el reto. |
 
 ## Torre
@@ -15,23 +15,22 @@
 4. Cada piso conserva al menos una ficha.
 5. La ficha bien sacada sube a la cima. Cuando la cima tiene 3 fichas se abre un piso nuevo.
 
-## Retos
+## Reto
 
-Al tocar una ficha el monitor sortea uno de los retos activos. En el lobby se puede activar o desactivar cada uno; al menos uno queda activo.
+Al tocar una ficha el monitor sortea una multiplicación y el jugador escribe el resultado.
 
-1. Multiplicación de un número del 5 al 9 por uno del 11 al 19. Se escribe el resultado. El tiempo se elige al crear la sala: 5, 10, 15 o 20 segundos. Si se acaba, cuenta como error.
-2. Volado: el jugador elige cara o cruz y después se lanza la moneda.
-3. Dados: el jugador elige par o impar y después se tiran dos dados. Cuenta la suma.
-
-El resultado del volado y de los dados se sortea después de la apuesta y se muestra cuando termina la animación.
+1. En el lobby se elige el límite inferior y superior de cada número, del 1 al 99. Al crear la sala son 5 a 9 para el número 1 y 11 a 19 para el número 2.
+2. Si un límite cruza al otro, el otro toma el mismo valor.
+3. El tiempo se elige en el lobby: 5, 10, 15 o 20 segundos. Si se acaba, cuenta como error.
+4. Los límites y el tiempo se conservan en otra ronda.
 
 ## Partida
 
-1. De 2 a 8 jugadores. Se entra con el QR o con la clave de 5 letras.
+1. De 1 a 8 jugadores. Se entra con el QR o con la clave de 5 letras.
 2. Los turnos siguen el orden de llegada.
 3. Acierto: la ficha sube a la cima y pasa el turno.
 4. Error con más de 2 jugadores: el jugador sale de la partida y la ficha se queda.
-5. Error con 2 jugadores: la torre se derrumba y gana el otro.
+5. Error con 2 jugadores: la torre se derrumba y gana el otro. Con una sola persona, la torre se derrumba y la partida termina sin ganador.
 6. Si ya no hay ficha válida, sigue la muerte súbita: retos sin ficha hasta que alguien falle.
 7. Si un jugador se desconecta y no vuelve en 20 segundos, sale de la partida.
 8. Si alguien recarga la página vuelve a su lugar. Si el monitor recarga, la sala se reanuda con la misma clave.
@@ -44,7 +43,7 @@ El resultado del volado y de los dados se sortea después de la apuesta y se mue
 
 ## Seguridad
 
-La multiplicación viaja en el estado compartido, pero el monitor la muestra a todos al mismo tiempo. El estado solo lleva los dos números, no la respuesta, y el anfitrión vigila el tiempo. Un jugador con herramientas de desarrollador no ve nada que la pantalla grande no muestre ya. El volado y los dados se sortean después de la apuesta.
+La multiplicación viaja en el estado compartido, pero el monitor la muestra a todos al mismo tiempo. El estado solo lleva los dos números, no la respuesta, y el anfitrión vigila el tiempo. Un jugador con herramientas de desarrollador no ve nada que la pantalla grande no muestre ya.
 
 ## Fuera de alcance
 

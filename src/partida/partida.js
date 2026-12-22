@@ -1,9 +1,9 @@
 // Reglas de la partida. Funciones puras: el anfitrión es el único que las aplica.
 
 import { crearTorre, permitidas, puedeSacar, sacar, PISOS } from '../torre/torre.js';
-import { sortearReto, resolver, respuestaValida, TIPOS } from '../retos/retos.js';
+import { sortearReto, resolver, respuestaValida, limitesValidos, LIMITES, LIMITE_MINIMO, LIMITE_MAXIMO } from '../retos/retos.js';
 
-export const MIN_JUGADORES = 2;
+export const MIN_JUGADORES = 1;
 
 export const MAX_JUGADORES = 8;
 
@@ -16,12 +16,12 @@ export const COLORES = ['verde', 'cielo', 'naranja', 'rojo', 'rosa', 'lila', 'am
 export const ERRORES = {
   llena: 'La sala está llena',
   empezada: 'La partida ya empezó. Espera a la siguiente ronda',
-  pocos: `Se necesitan al menos ${MIN_JUGADORES} jugadores`,
+  pocos: `Se necesita al menos ${MIN_JUGADORES} jugador`,
   noTurno: 'No es tu turno',
   ficha: 'Esa ficha no se puede sacar',
   respuesta: 'Respuesta no válida',
   segundos: 'Tiempo no válido',
-  retos: 'Deja al menos un reto activo',
+  limites: `Los límites van del ${LIMITE_MINIMO} al ${LIMITE_MAXIMO}`,
   fase: 'Eso no se puede hacer ahora',
   desconocido: 'Acción desconocida',
 };
@@ -33,7 +33,7 @@ export function crearPartida(codigo, pisos = PISOS) {
     fase: 'lobby',
     jugadores: [],
     segundos: 10,
-    retos: [...TIPOS],
+    limites: structuredClone(LIMITES),
     torre: crearTorre(pisos),
     turno: null,
     reto: null,
@@ -59,14 +59,11 @@ function limpiarTexto(valor, maximo) {
 }
 
 function nuevoReto(estado, piso, pos, ahora, azar) {
-  const reto = sortearReto(azar, estado.retos);
-  const conTiempo = reto.tipo === 'multiplicacion';
-
   return {
-    ...reto,
+    ...sortearReto(azar, estado.limites),
     piso,
     pos,
-    vence: conTiempo ? ahora + estado.segundos * 1000 : null,
+    vence: ahora + estado.segundos * 1000,
   };
 }
 
@@ -127,7 +124,7 @@ function fallar(estado, ahora, azar) {
 
 function cerrarReto(estado, respuesta, vencido, ahora, azar) {
   const reto = estado.reto;
-  const resultado = resolver(reto, vencido ? null : respuesta, azar);
+  const resultado = resolver(reto, vencido ? null : respuesta);
 
   estado.jugadas++;
 
@@ -219,8 +216,8 @@ function retirar(estado, accion, ahora) {
 
   const quedan = activos(estado);
 
-  if (quedan.length === 1) {
-    terminar(estado, quedan[0].id, null, false);
+  if (quedan.length <= 1) {
+    terminar(estado, quedan[0]?.id ?? null, null, false);
     return;
   }
 
@@ -238,14 +235,12 @@ function configurar(estado, accion) {
     return ERRORES.segundos;
   }
 
-  const retos = accion.retos ?? estado.retos;
-
-  if (!Array.isArray(retos) || retos.length === 0 || retos.some((tipo) => !TIPOS.includes(tipo))) {
-    return ERRORES.retos;
+  if ('limites' in accion && !limitesValidos(accion.limites)) {
+    return ERRORES.limites;
   }
 
   estado.segundos = accion.segundos ?? estado.segundos;
-  estado.retos = TIPOS.filter((tipo) => retos.includes(tipo));
+  estado.limites = accion.limites ?? estado.limites;
 }
 
 function iniciar(estado, accion, ahora) {
@@ -290,9 +285,9 @@ function responder(estado, accion, ahora) {
     return ERRORES.noTurno;
   }
 
-  const vencido = estado.reto.vence !== null && ahora > estado.reto.vence;
+  const vencido = ahora > estado.reto.vence;
 
-  if (!vencido && !respuestaValida(estado.reto, accion.respuesta)) {
+  if (!vencido && !respuestaValida(accion.respuesta)) {
     return ERRORES.respuesta;
   }
 
@@ -317,7 +312,7 @@ function nuevaRonda(estado) {
 
   const pisos = estado.pisos;
   const segundos = estado.segundos;
-  const retos = estado.retos;
+  const limites = estado.limites;
   const jugadas = estado.jugadas;
   const jugadores = estado.jugadores.filter((jugador) => jugador.conectado);
 
@@ -326,7 +321,7 @@ function nuevaRonda(estado) {
   // El contador sigue para que las pantallas distingan cada jugada
   estado.jugadas = jugadas;
   estado.segundos = segundos;
-  estado.retos = retos;
+  estado.limites = limites;
   estado.jugadores = jugadores.map((jugador) => ({ ...jugador, fuera: false }));
 }
 

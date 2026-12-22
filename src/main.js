@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import { aplicar, crearPartida, buscarJugador } from './partida/partida.js';
 import { abrirSala, unirse, nuevoCodigo, codigoValido } from './red/red.js';
 import { crearEscena } from './torre/escena.js';
-import { resultado, ESPERA } from './retos/vista.js';
+import { resultado } from './retos/vista.js';
 import { COLORES, pintar } from './comun/html.js';
 import { montarInicio } from './inicio/inicio.js';
 import { montarMonitor } from './monitor/monitor.js';
@@ -88,9 +88,6 @@ const app = {
   esperaResultado: null,
   proyectando: false,
   sonido: leer('torre.sonido') ?? true,
-  escenaDesde: 0,
-  esperaEscena: null,
-  esperaRevelar: null,
 };
 
 function ahora() {
@@ -432,9 +429,6 @@ function salir() {
   app.pantalla = 'portada';
   app.rol = 'jugador';
   app.resultadoVisto = undefined;
-  app.escenaDesde = 0;
-  clearTimeout(app.esperaEscena);
-  clearTimeout(app.esperaRevelar);
   capaResultado.innerHTML = '';
   anuncio.textContent = '';
   pintarTodo();
@@ -462,15 +456,6 @@ function acomodarEscena() {
 
   if (app.escena.elemento.parentElement !== hueco) {
     hueco.append(app.escena.elemento);
-  }
-
-  // La torre cambia junto con el resultado, no antes
-  const falta = app.escenaDesde - Date.now();
-
-  if (falta > 0) {
-    clearTimeout(app.esperaEscena);
-    app.esperaEscena = setTimeout(() => app.estado && acomodarEscena(), falta);
-    return;
   }
 
   const estado = app.estado;
@@ -503,23 +488,14 @@ function mostrarResultado() {
   capaResultado.innerHTML = resultado(ultimo, app.estado, nombre);
   clearTimeout(app.esperaResultado);
 
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const espera = reducido ? 0 : ESPERA[ultimo.tipo] ?? 0;
-
-  app.escenaDesde = Date.now() + espera;
-  anuncio.textContent = '';
-  clearTimeout(app.esperaRevelar);
-
-  app.esperaRevelar = setTimeout(() => {
-    revelar(ultimo);
-  }, espera);
+  revelar(ultimo);
 
   app.esperaResultado = setTimeout(() => {
     capaResultado.innerHTML = '';
-  }, DURACION_RESULTADO + espera);
+  }, DURACION_RESULTADO);
 }
 
-// Cuando cae la moneda o los dados: lector de pantalla y sonido
+// Lector de pantalla y sonido
 function revelar(ultimo) {
   anuncio.textContent = capaResultado.textContent.replace(/\s+/g, ' ').trim();
 
@@ -638,18 +614,41 @@ function alClic(evento) {
     pintarTodo();
   } else if (accion === 'proyector') {
     window.open(`?proyector=${app.codigo}`, 'proyector');
-  } else if (accion === 'reto') {
-    const retos = app.estado.retos;
-    const nuevos = retos.includes(valor) ? retos.filter((tipo) => tipo !== valor) : [...retos, valor];
-
-    actuar({ tipo: 'configurar', retos: nuevos });
   } else if (accion === 'segundos') {
     actuar({ tipo: 'configurar', segundos: Number(valor) });
-  } else if (accion === 'responder') {
-    actuar({ tipo: 'responder', respuesta: valor });
   } else {
     actuar({ tipo: accion });
   }
+}
+
+// Límites de la multiplicación en el lobby
+function alCambiar(evento) {
+  const { numero, lado } = evento.target.dataset;
+
+  if (!numero) {
+    return;
+  }
+
+  const valor = evento.target.valueAsNumber;
+  const rango = [...app.estado.limites[numero]];
+
+  rango[lado] = valor;
+
+  // Si se cruzan, el otro límite lo sigue
+  if (rango[0] > rango[1]) {
+    rango.fill(valor);
+  }
+
+  actuar({
+    tipo: 'configurar',
+    limites: {
+      ...app.estado.limites,
+      [numero]: rango,
+    },
+  });
+
+  // Tras un error el campo vuelve al valor guardado
+  pintarTodo();
 }
 
 function alEnviar(evento) {
@@ -698,6 +697,7 @@ function alEnviar(evento) {
 
 raiz.addEventListener('click', alClic);
 raiz.addEventListener('submit', alEnviar);
+raiz.addEventListener('change', alCambiar);
 
 // El navegador suelta el bloqueo al ocultar la pestaña; se pide otra vez al volver
 document.addEventListener('visibilitychange', () => {
@@ -725,7 +725,10 @@ function arrancar() {
     return;
   }
 
-  if (monitor && guardado?.codigo === monitor && Date.now() - guardado.guardadoEn < DOCE_HORAS) {
+  const vigente = Date.now() - guardado?.guardadoEn < DOCE_HORAS;
+
+  // Una sala guardada por una versión anterior no trae límites y no se puede reanudar
+  if (monitor && guardado?.codigo === monitor && vigente && guardado.estado.limites) {
     crearSala(monitor, guardado.estado);
     return;
   }

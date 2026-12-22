@@ -2,8 +2,8 @@
 
 import { esc, logo, icono, listaJugadores, pintar } from '../comun/html.js';
 import { SEGUNDOS, MIN_JUGADORES, buscarJugador, activos } from '../partida/partida.js';
-import { tarjetaReto, nombreReto } from '../retos/vista.js';
-import { TIPOS } from '../retos/retos.js';
+import { tarjetaReto } from '../retos/vista.js';
+import { LIMITE_MINIMO, LIMITE_MAXIMO } from '../retos/retos.js';
 
 function barra(estado, proyectando, sonido) {
   const botones = `
@@ -39,19 +39,6 @@ function lobby(ctx) {
   const vacia = '<p class="tenue">Escanea el QR o escribe la clave para entrar.</p>';
   const lista = estado.jugadores.length ? listaJugadores(estado) : vacia;
 
-  const retos = TIPOS.map((tipo) => {
-    const activo = estado.retos.includes(tipo);
-
-    return `
-      <button
-        class="opcion"
-        data-accion="reto"
-        data-valor="${tipo}"
-        aria-pressed="${activo}"
-      >${nombreReto(tipo)}</button>
-    `;
-  });
-
   const tiempos = SEGUNDOS.map((segundos) => {
     const activo = estado.segundos === segundos;
 
@@ -76,28 +63,60 @@ function lobby(ctx) {
         <h2 class="subtitulo">Jugadores ${estado.jugadores.length} de 8</h2>
         ${lista}
       </div>
-      ${ctx.proyectando ? '' : controles(estado, retos, tiempos, faltan)}
+      ${ctx.proyectando ? '' : controles(tiempos, faltan)}
     </aside>
   `;
 }
 
-// Ajustes e inicio: solo en la ventana que controla la sala
-function controles(estado, retos, tiempos, faltan) {
+function campoLimite(numero, lado, texto) {
   return `
-    <div class="ajustes">
-      <p class="etiqueta">Retos</p>
-      <div class="grupo">${retos.join('')}</div>
-    </div>
-    ${estado.retos.includes('multiplicacion') ? `
-      <div class="ajustes">
-        <p class="etiqueta">Tiempo para multiplicar</p>
-        <div class="grupo">${tiempos.join('')}</div>
+    <input
+      type="number"
+      aria-label="${texto}"
+      data-numero="${numero}"
+      data-lado="${lado}"
+      min="${LIMITE_MINIMO}"
+      max="${LIMITE_MAXIMO}"
+      inputmode="numeric"
+    />
+  `;
+}
+
+function rango(numero, titulo) {
+  return `
+    <fieldset class="ajustes">
+      <legend class="etiqueta">${titulo}</legend>
+      <div class="limites">
+        ${campoLimite(numero, 0, 'Desde')}
+        <span aria-hidden="true">a</span>
+        ${campoLimite(numero, 1, 'Hasta')}
       </div>
-    ` : ''}
+    </fieldset>
+  `;
+}
+
+// El valor va aparte del HTML: así cambiar un límite no repinta ni quita el foco
+function llenarLimites(raiz, limites) {
+  for (const campo of raiz.querySelectorAll('[data-numero]')) {
+    campo.value = limites[campo.dataset.numero][campo.dataset.lado];
+  }
+}
+
+// Ajustes e inicio: solo en la ventana que controla la sala
+function controles(tiempos, faltan) {
+  return `
+    <div class="dupla">
+      ${rango('a', 'Número 1')}
+      ${rango('b', 'Número 2')}
+    </div>
+    <div class="ajustes">
+      <p class="etiqueta">Tiempo para multiplicar</p>
+      <div class="grupo">${tiempos.join('')}</div>
+    </div>
     <button class="primario grande" data-accion="iniciar" ${faltan ? 'disabled' : ''}>
       Iniciar partida
     </button>
-    ${faltan ? `<p class="tenue">Se necesitan al menos ${MIN_JUGADORES} jugadores.</p>` : ''}
+    ${faltan ? `<p class="tenue">Se necesita al menos ${MIN_JUGADORES} jugador.</p>` : ''}
   `;
 }
 
@@ -145,7 +164,7 @@ function fin(ctx) {
   return `
     <aside class="panel panel-fin">
       <p class="etiqueta">${etiqueta}</p>
-      <h2 class="titulo">Gana ${esc(ganador?.nombre ?? 'nadie')}</h2>
+      <h2 class="titulo">${ganador ? `Gana ${esc(ganador.nombre)}` : 'Fin'}</h2>
       ${listaJugadores(estado)}
       ${ctx.proyectando ? '' : `
         <button class="primario grande" data-accion="nuevaRonda">
@@ -166,11 +185,13 @@ const PANELES = {
 export function montarMonitor(raiz, ctx) {
   raiz.dataset.vista = 'monitor';
 
-  return pintar(raiz, `
+  pintar(raiz, `
     <main class="sala monitor fase-${ctx.estado.fase}">
       ${barra(ctx.estado, ctx.proyectando, ctx.sonido)}
       <div class="escenario" data-lienzo></div>
       ${PANELES[ctx.estado.fase](ctx)}
     </main>
   `);
+
+  llenarLimites(raiz, ctx.estado.limites);
 }
