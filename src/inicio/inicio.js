@@ -11,7 +11,7 @@ function portada(ctx) {
       <div class="acciones">
         <button class="primario grande" data-accion="crear">Crear sala</button>
         <form class="unirse" data-formulario="unirse">
-          <label for="codigo">Clave de sala</label>
+          <label for="codigo">¿Ya hay una sala? Escribe su clave</label>
           <div class="fila">
             <input
               id="codigo"

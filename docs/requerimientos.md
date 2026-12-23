@@ -37,7 +37,8 @@ Al tocar una ficha el monitor sortea una multiplicación y el jugador escribe el
 
 ## Pantalla grande
 
-- **Proyector:** abre otra ventana del mismo navegador que solo muestra la partida.
+- **Sala de espera del monitor:** dos tarjetas como en la Lotería. A la izquierda nombre, QR, clave y enlace; a la derecha jugadores, ajustes, Proyector e Iniciar.
+- **Proyector:** abre otra ventana del mismo navegador que solo muestra la partida. En la sala de espera se ven el QR y la clave en grande, el enlace y quién ha entrado.
 - **Sonido:** se puede apagar desde la barra del monitor.
 - La pantalla del monitor y la del proyector no se apagan mientras haya sala.
 

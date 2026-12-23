@@ -115,6 +115,16 @@ select {
   font-size: var(--texto-grande);
 }
 
+#codigo {
+  /* Se ve como la clave de la pantalla aunque se escriba en minúsculas */
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+input::placeholder {
+  color: var(--color-apagado);
+}
+
 .fila {
   display: flex;
   gap: var(--espacio-2);
@@ -161,6 +171,11 @@ select {
   height: 72px;
 }
 
+/* La clave más ancha cabe sin partirse */
+.perfil .titulo {
+  font-size: clamp(36px, 10vw, 56px);
+}
+
 .inicio .logo-grande {
   width: 88px;
   height: 88px;
@@ -172,6 +187,11 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-3);
+}
+
+/* Separa unirse de crear: son dos caminos distintos */
+.acciones .unirse {
+  margin-top: var(--espacio-4);
 }
 
 .muestras {
@@ -194,9 +214,107 @@ select {
   border-color: var(--color-texto);
 }
 
-.barra .fantasma {
-  background: var(--color-superficie);
-  font-weight: 700;
+/* Proyector: QR a la izquierda, frase y clave a la derecha */
+
+.proyectar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: var(--espacio-7);
+  min-height: 100dvh;
+  padding: var(--espacio-6) clamp(var(--espacio-5), 4vw, 96px);
+  background: var(--degradado-pagina);
+}
+
+.marca {
+  grid-column: 1 / -1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.marca .logo {
+  width: 72px;
+  height: 72px;
+}
+
+.marca-nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  font-size: var(--texto-titulo-chico);
+  text-transform: uppercase;
+}
+
+.marca-sala {
+  color: var(--color-tenue);
+  font-size: var(--texto-grande);
+  font-variant-numeric: tabular-nums;
+}
+
+.proyectar .qr svg {
+  display: block;
+  width: clamp(200px, 26vw, 440px);
+  height: auto;
+  border-radius: var(--radio-tarjeta);
+}
+
+.proyectar-texto {
+  display: grid;
+  gap: var(--espacio-4);
+  justify-items: start;
+}
+
+.proyectar-texto .titulo {
+  font-size: clamp(48px, 7vw, 120px);
+  max-width: 12ch;
+}
+
+.proyectar-url {
+  color: var(--color-tenue);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.proyectar-clave {
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  font-size: clamp(64px, 9vw, 160px);
+  line-height: 0.9;
+  letter-spacing: 0.12em;
+}
+
+.proyectar .jugadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.proyectar .jugadores li {
+  min-height: auto;
+  padding: var(--espacio-1) var(--espacio-4);
+  background: transparent;
+  border: 1px solid var(--color-borde);
+}
+
+/* En proyectores de 720 px el título y la clave ceden espacio a la lista */
+@media (max-height: 800px) {
+  .proyectar {
+    padding-block: var(--espacio-5);
+  }
+
+  .proyectar-texto {
+    gap: var(--espacio-3);
+  }
+
+  .proyectar-texto .titulo {
+    font-size: clamp(40px, 5vw, 72px);
+  }
+
+  .proyectar-clave {
+    font-size: clamp(48px, 6vw, 96px);
+  }
 }
 
 /* Velo del proyector: el navegador pide un toque antes de la pantalla completa */
@@ -263,6 +381,12 @@ select {
   grid-column: 1 / -1;
 }
 
+/* Proyector en partida: mismos márgenes que en los demás juegos */
+.monitor:has(> .marca) {
+  width: min(100% - 2 * var(--espacio-6), var(--ancho-max));
+  padding-block: var(--espacio-5);
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -274,33 +398,69 @@ select {
   overflow-y: auto;
 }
 
-.panel-lobby {
-  background: var(--degradado-morado);
-}
-
-.panel-lobby .tenue,
-.panel-lobby .etiqueta {
-  color: var(--color-texto);
-}
-
 .panel-fin {
   background: var(--degradado-verde);
+}
+
+/* Un nombre largo no se parte a media palabra */
+.panel-fin .titulo {
+  font-size: clamp(36px, 3.4vw, 64px);
 }
 
 .panel-fin .etiqueta {
   color: var(--color-texto);
 }
 
-.union {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-5);
+/* Sala de espera del monitor: dos tarjetas */
+
+.lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-6);
+  width: min(100% - 2 * var(--espacio-5), var(--ancho-max));
+  margin-inline: auto;
+  padding-block: var(--espacio-5);
 }
 
-.qr svg {
+.lobby .barra {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+
+.lobby .barra .logo {
+  width: 72px;
+  height: 72px;
+}
+
+.lobby-sala,
+.lobby-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+  background: var(--degradado-panel);
+  border-radius: var(--radio-panel);
+}
+
+.lobby-panel {
+  background: var(--degradado-morado);
+}
+
+.lobby-panel .tenue {
+  color: var(--color-texto);
+}
+
+.lobby-codigo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espacio-6);
+}
+
+.lobby-codigo .qr svg {
   display: block;
-  width: clamp(140px, 14vw, 220px);
+  width: clamp(200px, 20vw, 300px);
   height: auto;
   border-radius: var(--radio-tarjeta);
 }
@@ -320,13 +480,9 @@ select {
 }
 
 .clave small {
-  color: var(--color-texto);
+  color: var(--color-tenue);
+  font-size: var(--texto-cuerpo);
   overflow-wrap: anywhere;
-}
-
-.ajustes {
-  display: grid;
-  gap: var(--espacio-3);
 }
 
 fieldset {
@@ -406,9 +562,9 @@ legend {
 
 .ficha-color {
   flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   background: var(--color-ficha);
 }
 
@@ -486,6 +642,10 @@ legend {
 /* Pantallas angostas: el monitor se apila */
 
 @media (max-width: 820px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .monitor {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(280px, 1fr) auto;
@@ -516,5 +676,92 @@ legend {
   .movil .mando {
     max-height: none;
     align-content: start;
+  }
+}
+
+/* Celular: el QR arriba de la clave y los límites en columna */
+
+@media (max-width: 520px) {
+  .lobby-sala,
+  .lobby-panel {
+    padding: var(--espacio-5);
+  }
+
+  .lobby-codigo,
+  .lobby .dupla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mandos {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.proyector {
+  font-weight: 600;
+}
+
+/* El botón de sonido de la sala mide lo mismo en todos los juegos */
+.lobby .icono-solo {
+  width: 72px;
+}
+
+/* Sala en computadora: la tarjeta de jugadores cabe siempre; si falta lugar, la lista se recorre por dentro */
+@media (min-width: 901px) {
+  .lobby-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 152px);
+    overflow-y: auto;
+  }
+
+  .lobby-panel > * {
+    flex: none;
+  }
+
+  .lobby-panel > .jugadores {
+    flex: 0 1 auto;
+    overflow-y: auto;
+  }
+
+  .lobby-panel > .jugadores:has(li:nth-child(4)) {
+    min-height: 104px;
+  }
+}
+
+/* Pantallas bajas: menos aire para que todo quepa sin bajar la página */
+@media (min-width: 901px) and (max-height: 900px) {
+  .lobby {
+    gap: var(--espacio-5);
+    padding-block: var(--espacio-4);
+  }
+
+  .lobby-sala,
+  .lobby-panel {
+    padding: var(--espacio-5);
+  }
+
+  .lobby-panel {
+    gap: var(--espacio-4);
+    max-height: calc(100dvh - 128px);
+  }
+
+  .lobby-panel .subtitulo {
+    margin-bottom: 0;
+  }
+
+  .lobby-panel :is(fieldset, div) > .subtitulo {
+    margin-bottom: var(--espacio-2);
+  }
+
+  /* Con más de seis jugadores las pastillas se achican */
+  .lobby-panel > .jugadores:has(li:nth-child(7)) {
+    gap: var(--espacio-1);
+  }
+
+  .lobby-panel > .jugadores:has(li:nth-child(7)) li {
+    min-height: 32px;
+    padding-block: 0;
   }
 }

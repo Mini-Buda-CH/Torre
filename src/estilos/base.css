@@ -120,6 +120,11 @@ label {
   white-space: nowrap;
 }
 
+/* Arriba para no sumar un pixel al alto de la pantalla */
+#anuncio {
+  top: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *:not(.tiempo > span),
   *::before,
